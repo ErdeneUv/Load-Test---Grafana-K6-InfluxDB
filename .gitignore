@@ -1,0 +1,62 @@
+# ===============================
+# OS / Editor
+# ===============================
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+*.iml
+
+# ===============================
+# Logs
+# ===============================
+*.log
+logs/
+log/
+
+# ===============================
+# Environment files
+# ===============================
+.env
+.env.*
+!.env.example
+
+# ===============================
+# Grafana runtime data
+# ===============================
+grafana-data/grafana.db
+grafana-data/plugins/
+grafana-data/png/
+grafana-data/pdf/
+grafana-data/csv/
+grafana-data/*.db
+grafana-data/**/placeholder
+
+# ===============================
+# InfluxDB runtime data
+# ===============================
+influxdb-data/data/
+influxdb-data/meta/
+influxdb-data/wal/
+influxdb-data/**/*.db
+influxdb-data/**/placeholder
+
+# ===============================
+# k6 output / temp files
+# ===============================
+k6-results/
+*.out
+*.tmp
+
+# ===============================
+# Docker
+# ===============================
+**/.docker
+**/*.pid
+
+# ===============================
+# Shell
+# ===============================
+*.sh~

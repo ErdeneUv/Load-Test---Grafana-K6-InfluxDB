@@ -1,0 +1,190 @@
+{
+  "id": null,
+  "uid": "k6-load-test",
+  "title": "K6 Load Testing",
+  "tags": ["k6", "load-testing"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "5s",
+  "editable": true,
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Virtual Users",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+      "targets": [
+        {
+          "datasource": {"type": "influxdb", "uid": "InfluxDB"},
+          "query": "SELECT mean(\"value\") FROM \"vus\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "influxdb", "uid": "InfluxDB"},
+          "query": "SELECT mean(\"value\") FROM \"vus_max\" WHERE $timeFilter GROUP BY time($__interval) fill(null)",
+          "rawQuery": true,
+          "refId": "B"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"lineWidth": 1, "fillOpacity": 10},
+          "unit": "short"
+        },
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "vus.mean"}, "properties": [{"id": "displayName", "value": "Active VUs"}]},
+          {"matcher": {"id": "byName", "options": "vus_max.mean"}, "properties": [{"id": "displayName", "value": "Max VUs"}]}
+        ]
+      },
+      "options": {
+        "tooltip": {"mode": "multi"},
+        "legend": {"displayMode": "list", "placement": "bottom"}
+      }
+    },
+    {
+      "id": 2,
+      "title": "Request Rate",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+      "targets": [
+        {
+          "datasource": {"type": "influxdb", "uid": "InfluxDB"},
+          "query": "SELECT derivative(mean(\"value\"), 1s) FROM \"http_reqs\" WHERE $timeFilter GROUP BY time($__interval), \"name\" fill(null)",
+          "rawQuery": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {"lineWidth": 1, "fillOpacity": 10},
+          "unit": "reqps"
+        }
+      },
+      "options": {
+        "tooltip": {"mode": "multi"},
+        "legend": {"displayMode": "list", "placement": "bottom"}
+      }
+    },
+    {
+      "id": 3,
+      "title": "Response Time (Percentiles)",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 8},
+      "targets": [
+        {"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT percentile(\"value\", 50) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval) fill(null)", "rawQuery": true, "refId": "A", "alias": "p50"},
+        {"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT percentile(\"value\", 95) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval) fill(null)", "rawQuery": true, "refId": "B", "alias": "p95"},
+        {"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT percentile(\"value\", 99) FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval) fill(null)", "rawQuery": true, "refId": "C", "alias": "p99"}
+      ],
+      "fieldConfig": {
+        "defaults": {"color": {"mode": "palette-classic"}, "custom": {"lineWidth": 2, "fillOpacity": 10}, "unit": "ms"},
+        "overrides": [
+          {"matcher": {"id": "byName", "options": "p50"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "green"}}]},
+          {"matcher": {"id": "byName", "options": "p95"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "yellow"}}]},
+          {"matcher": {"id": "byName", "options": "p99"}, "properties": [{"id": "color", "value": {"mode": "fixed", "fixedColor": "red"}}]}
+        ]
+      },
+      "options": {"tooltip": {"mode": "multi"}, "legend": {"displayMode": "list", "placement": "bottom"}}
+    },
+    {
+      "id": 4,
+      "title": "HTTP Failures",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT mean(\"value\") * 100 FROM \"http_req_failed\" WHERE $timeFilter GROUP BY time($__interval) fill(null)", "rawQuery": true, "refId": "A"}],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "custom": {"lineWidth": 2, "fillOpacity": 20},
+          "unit": "percent",
+          "thresholds": {"mode": "absolute", "steps": [{"value": 0, "color": "green"}, {"value": 1, "color": "yellow"}, {"value": 5, "color": "red"}]}
+        }
+      },
+      "options": {"tooltip": {"mode": "single"}, "legend": {"displayMode": "list", "placement": "bottom"}}
+    },
+    {
+      "id": 5,
+      "title": "Response Time by Endpoint",
+      "type": "timeseries",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT mean(\"value\") FROM \"http_req_duration\" WHERE $timeFilter GROUP BY time($__interval), \"name\" fill(null)", "rawQuery": true, "refId": "A"}],
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"lineWidth": 1, "fillOpacity": 10}, "unit": "ms"}},
+      "options": {"tooltip": {"mode": "multi"}, "legend": {"displayMode": "list", "placement": "bottom"}}
+    },
+    {
+      "id": 6,
+      "title": "Avg Response Time",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 24},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT mean(\"value\") FROM \"http_req_duration\" WHERE $timeFilter", "rawQuery": true, "refId": "A"}],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "unit": "ms",
+          "decimals": 2,
+          "thresholds": {"mode": "absolute", "steps": [{"value": 0, "color": "green"}, {"value": 500, "color": "yellow"}, {"value": 1000, "color": "red"}]}
+        }
+      },
+      "options": {"graphMode": "area", "orientation": "auto", "textMode": "value_and_name"}
+    },
+    {
+      "id": 7,
+      "title": "Total Requests",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 24},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT sum(\"value\") FROM \"http_reqs\" WHERE $timeFilter", "rawQuery": true, "refId": "A"}],
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "unit": "short", "decimals": 0, "thresholds": {"mode": "absolute", "steps": [{"value": 0, "color": "blue"}]}}},
+      "options": {"graphMode": "area", "orientation": "auto", "textMode": "value_and_name"}
+    },
+    {
+      "id": 8,
+      "title": "Error Rate",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 24},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT mean(\"value\") * 100 FROM \"http_req_failed\" WHERE $timeFilter", "rawQuery": true, "refId": "A"}],
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "unit": "percent",
+          "decimals": 2,
+          "thresholds": {"mode": "absolute", "steps": [{"value": 0, "color": "green"}, {"value": 1, "color": "yellow"}, {"value": 5, "color": "red"}]}
+        }
+      },
+      "options": {"graphMode": "area", "orientation": "auto", "textMode": "value_and_name"}
+    },
+    {
+      "id": 9,
+      "title": "Peak VUs",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 24},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT max(\"value\") FROM \"vus\" WHERE $timeFilter", "rawQuery": true, "refId": "A"}],
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "unit": "short", "decimals": 0, "thresholds": {"mode": "absolute", "steps": [{"value": 0, "color": "blue"}]}}},
+      "options": {"graphMode": "area", "orientation": "auto", "textMode": "value_and_name"}
+    },
+    {
+      "id": 10,
+      "title": "Data Received",
+      "type": "timeseries",
+      "gridPos": {"h": 6, "w": 12, "x": 0, "y": 28},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT derivative(mean(\"value\"), 1s) FROM \"data_received\" WHERE $timeFilter GROUP BY time($__interval) fill(null)", "rawQuery": true, "refId": "A"}],
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"lineWidth": 1, "fillOpacity": 10}, "unit": "Bps"}},
+      "options": {"tooltip": {"mode": "single"}, "legend": {"displayMode": "list", "placement": "bottom"}}
+    },
+    {
+      "id": 11,
+      "title": "Data Sent",
+      "type": "timeseries",
+      "gridPos": {"h": 6, "w": 12, "x": 12, "y": 28},
+      "targets": [{"datasource": {"type": "influxdb", "uid": "InfluxDB"}, "query": "SELECT derivative(mean(\"value\"), 1s) FROM \"data_sent\" WHERE $timeFilter GROUP BY time($__interval) fill(null)", "rawQuery": true, "refId": "A"}],
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"lineWidth": 1, "fillOpacity": 10}, "unit": "Bps"}},
+      "options": {"tooltip": {"mode": "single"}, "legend": {"displayMode": "list", "placement": "bottom"}}
+    }
+  ]
+}

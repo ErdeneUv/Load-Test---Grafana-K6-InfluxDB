@@ -1,0 +1,51 @@
+{
+  "highVolumeUsers": [
+    {
+      "userId": "4675, 6999, 8745",
+      "description": "High volume user - Tinasu",
+      "weight": 1
+    },
+    {
+      "userId": "10651",
+      "description": "High volume user - mgrant",
+      "weight": 1
+    },
+    {
+      "userId": "10819",
+      "description": "High volume user - tcooneypc",
+      "weight": 1
+    }
+  ],
+  "lowVolumeUsers": [
+    {
+      "userId": "11228, 5365",
+      "description": "Low volume user - Alyssa71089",
+      "weight": 1
+    },
+    {
+      "userId": "5405",
+      "description": "Low volume user - CPain",
+      "weight": 1
+    },
+    {
+      "userId": "12895",
+      "description": "Low volume user - KristieJones",
+      "weight": 1
+    },
+    {
+      "userId": "4679",
+      "description": "Low volume user - pwendelboe",
+      "weight": 1
+    },
+    {
+      "userId": "10067, 11165, 11982, 12831, 13058",
+      "description": "Low volume user - Positively",
+      "weight": 1
+    }
+  ],
+  "distribution": {
+    "highVolumePercentage": 0.3,
+    "lowVolumePercentage": 0.7,
+    "description": "30% of requests from high-volume users, 70% from low-volume users"
+  }
+}
